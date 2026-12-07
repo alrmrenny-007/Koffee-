@@ -63,6 +63,13 @@ footer{opacity:.6;font-size:12px;text-align:center}
 #cd .row button{border:0;background:#1b0b0415;border-radius:6px;width:30px;height:30px;font-size:16px}
 #cd input,#cd select{background:#fff;color:var(--stage);margin:6px 0}
 #msg{margin-top:12px;font-weight:700}
+.mq{overflow:hidden;white-space:nowrap;border-block:2px solid var(--ink);margin:0 -5vw 8vh;padding:10px 0;font:900 28px 'Big Shoulders Display',Impact,sans-serif;color:var(--ink);display:flex}
+.mq span{flex:none;padding-right:1em;animation:mq 16s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
+.rv{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s cubic-bezier(.22,1,.36,1)}.rv.in{opacity:1;transform:none}
+.card{transition:transform .25s}.card:hover{transform:translateY(-6px) rotate(-.6deg)}button.b{transition:transform .15s,filter .2s}button.b:hover{filter:brightness(1.1)}
+#site h2.s{font-size:clamp(44px,8vw,100px);margin:10vh 0 4vh}.about{max-width:62ch;font-size:17px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:12px}.gal i{aspect-ratio:1;border-radius:18px;border:2px solid var(--ink);background:#240F06 url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261129_065007_1c3bc078-2a1e-4ce0-9b22-bd0d2de8d254.png&w=1024&q=85') no-repeat;background-size:200% 200%}
+@media (prefers-reduced-motion:reduce){.mq span{animation:none}.rv{opacity:1;transform:none}}
 @media (max-aspect-ratio:41/50){
 .big{writing-mode:horizontal-tb!important;font-size:min(20vh,30vw)}
 #pearl{left:4vw;top:8vh;transform:none}#tea{right:4vw;left:auto;top:auto;bottom:17vh;transform:none}
@@ -96,14 +103,18 @@ footer{opacity:.6;font-size:12px;text-align:center}
 <button class="b" id="cb">CART (0)</button>
 <aside id="cd" aria-label="Cart"><button class="b" id="cx" style="float:right">CLOSE</button><h3>YOUR ORDER</h3><div id="cl"></div><p style="margin:12px 0"><b>Total: $<span id="tot">0.00</span></b></p>
 <input id="nm" placeholder="Name for the order" autocomplete="name"><select id="pk"><option>Pickup: ASAP (15 min)</option><option>Pickup: in 30 min</option><option>Pickup: in 1 hour</option></select><button class="b" id="co" style="width:100%;margin-top:8px">PLACE ORDER</button><div id="msg" role="status"></div></aside>
-<main id="site"><h2 id="menu">THE MENU</h2><div class="menu" id="mg"></div>
+<main id="site"><div class="mq"><span>BROWN SUGAR ✦ FRESH TAPIOCA ✦ SHAKEN TO ORDER ✦ </span><span>BROWN SUGAR ✦ FRESH TAPIOCA ✦ SHAKEN TO ORDER ✦ </span></div><h2 id="menu">THE MENU</h2><div class="menu" id="mg"></div>
+<h2 class="s rv" id="about">ABOUT KOFFEE</h2><p class="about rv">Koffee started with one obsession: the perfect pearl. We simmer tapioca in brown sugar until glossy, shake every cup to order, and steep our teas slowly so nothing tastes rushed. Chewy, creamy, and a little bit extra.</p>
+<h2 class="s rv">WHAT PEOPLE SAY</h2><div class="menu rv"><div class="card"><p>“The pearls are unreal. I came for one drink and left with three.”</p><span class="pr">— Sample review</span></div><div class="card"><p>“Taro milk tea that actually tastes like taro. Instant regular.”</p><span class="pr">— Sample review</span></div><div class="card"><p>“Fast, friendly, and the site is gorgeous.”</p><span class="pr">— Sample review</span></div></div>
+<h2 class="s rv">TOPPINGS</h2><div class="gal rv"><i style="background-position:0 0"></i><i style="background-position:100% 0"></i><i style="background-position:0 100%"></i><i style="background-position:100% 100%"></i></div>
 <div class="info"><div><b>VISIT</b>12 Pearl Lane<br>Brown Sugar District</div><div><b>HOURS</b>Mon–Fri 11am–9pm<br>Sat–Sun 10am–10pm</div><div><b>FOLLOW</b>@koffee<br>hello@koffee.example</div></div>
 <footer>© 2026 Koffee — a fictional brand. Shaken to order.</footer></main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 const $=s=>document.querySelector(s),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),rg=(v,a,b)=>cl((v-a)/(b-a));
 const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,eob=t=>{const c=1.7,d=c+1;return 1+d*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
-let S2=3,W,H,opened=false,openT=0,mx=0,my=0,tx=0,ty=0,pos=0;
+let S2=3,W,H,opened=false,gp=0,sheet=null,openT=0,mx=0,my=0,tx=0,ty=0,pos=0;
 const gl=$('#gl'),R=new THREE.WebGLRenderer({canvas:gl,alpha:true,antialias:true});
 const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-2000,2000);cam.position.z=800;
 sc.add(new THREE.HemisphereLight(0xfff4e6,0x3a2010,.9));const dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(-300,400,600);sc.add(dl);
@@ -131,8 +142,10 @@ let init=0,start=0,P=[],ly=0;
 const lq=$('#liq').getContext('2d'),COL='#D9A066';
 function origin(){return[W/2,H*(W/H<.82?.47:.43)]}
 // loader
-let pct=0,ready=false;setTimeout(()=>ready=true,1200);
-(function ld(){pct+=((ready?100:90)-pct)*.12;$('#pct').textContent=Math.round(pct)+'%';if(pct<99.5||!ready)return requestAnimationFrame(ld);
+let pct=0,ready=false;setTimeout(()=>ready=true,30000);
+new THREE.GLTFLoader().load('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261129_065109_ea3a33b2-fe61-4db6-8642-0ed9739c1b04.glb',g_=>{const m=g_.scene;m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=1/(Math.max(s.x,s.z)/2*.985);m.traverse(o=>{if(o.isMesh&&o.material){o.material.roughness=.32;o.material.metalness=0}});m.scale.setScalar(k);m.position.set(-c.x*k,-b.max.y*k,-c.z*k);piv.remove(body,rim);piv.add(m);ready=true},e=>{if(e.total)gp=e.loaded/e.total},()=>{ready=true});
+const im=new Image();im.crossOrigin='anonymous';im.onload=()=>sheet=im;im.src='https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261129_065007_1c3bc078-2a1e-4ce0-9b22-bd0d2de8d254.png&w=1024&q=85';
+(function ld(){pct+=((ready?100:Math.min(90,gp*90))-pct)*.12;$('#pct').textContent=Math.round(pct)+'%';if(pct<99.5||!ready)return requestAnimationFrame(ld);
  $('#pct').textContent='100%';setTimeout(()=>{$('#loader').style.opacity=0;setTimeout(()=>$('#loader').remove(),400);start=performance.now();},700)})();
 function open(){if(opened||!start)return;opened=true;openT=performance.now();document.documentElement.classList.add('go');$('#punch').style.opacity=0;$('#scrolld').style.opacity=1;
  const [ox,oy]=origin();P=Array.from({length:700},()=>({x:ox,y:oy,r:Math.random(),s:Math.random()}))}
@@ -195,13 +208,14 @@ function frame(now){const dt=Math.min(now-last,50);last=now;const k=dt/16.67;
  const U=H/4.56;T.forEach(o=>{o.vy=Math.min(o.vy+5*U*dt/1000*dt/1000*1000,2.2*U);o.x+=o.vx*dt/1000;o.y+=o.vy*dt/1000*1;o.vy+=5*U*dt/1000;if(o.vy>2.2*U)o.vy=2.2*U;o.a+=Math.max(-1,Math.min(1,o.w))*dt/1000;const fl=H-o.sz*.34;if(o.y>fl){o.y=fl;o.vy*=-.05;o.vx*=.9}});
  for(let n=0;n<3;n++)for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i],b=T[j],dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy)||1,mn=a.sz*.62;if(m<mn){const p=(mn-m)/2;a.x-=dx/m*p;a.y-=dy/m*p;b.x+=dx/m*p;b.y+=dy/m*p}}
  T.forEach(o=>{const s=eob(cl((now-o.b)/200))*o.sz/2;tp.save();tp.translate(o.x,o.y);tp.rotate(o.a);
-  if(o.kn==0){tp.fillStyle='#2A1208';tp.beginPath();tp.arc(0,0,s*.8,0,7);tp.fill();tp.fillStyle='rgba(255,255,255,.35)';tp.beginPath();tp.arc(-s*.25,-s*.25,s*.2,0,7);tp.fill()}
+  if(sheet){const hw=sheet.width/2,hh=sheet.height/2;tp.drawImage(sheet,(o.kn%2)*hw,o.kn<2?0:hh,hw,hh,-s,-s,2*s,2*s)}else if(o.kn==0){tp.fillStyle='#2A1208';tp.beginPath();tp.arc(0,0,s*.8,0,7);tp.fill();tp.fillStyle='rgba(255,255,255,.35)';tp.beginPath();tp.arc(-s*.25,-s*.25,s*.2,0,7);tp.fill()}
   else if(o.kn==1){tp.fillStyle='#F7F0E4';tp.beginPath();tp.arc(0,0,s*.8,0,7);tp.fill()}
   else{tp.fillStyle=o.kn==2?'#F2B230':'#9B6DD0';tp.fillRect(-s*.6,-s*.6,s*1.2,s*1.2)}
   tp.restore()});
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 const D=[['Brown Sugar Boba','Our signature: caramelised tapioca, fresh milk tea.',6.5],['Taro Milk Tea','Creamy lilac taro with chewy pearls.',6.5],['Mango Lychee Fizz','Sparkling, fruity, topped with lychee.',6],['Jasmine Green Pearl','Light floral tea, slow-steeped.',5.5],['Hojicha Latte','Roasted, toasty, silky.',6.5],['Strawberry Cloud','Fresh berries under salted cream.',7]];
+const ORDER_ENDPOINT='',PAY_URL='';
 let C=[];try{C=JSON.parse(localStorage.getItem('pt')||'[]')}catch(e){}
 const sv=()=>{try{localStorage.setItem('pt',JSON.stringify(C))}catch(e){}},q=s=>$(s);
 $('#mg').innerHTML=D.map((d,i)=>`<div class="card"><h3>${d[0]}</h3><p>${d[1]}</p><span class="pr">$${d[2].toFixed(2)}</span><select id="sg${i}" aria-label="Sugar level"><option>100% sweet</option><option>75% sweet</option><option>50% sweet</option><option>25% sweet</option><option>0% sweet</option></select><button class="b" data-i="${i}">ADD TO ORDER</button></div>`).join('');
@@ -210,8 +224,9 @@ function rc(){q('#cl').innerHTML=C.length?C.map((c,i)=>`<div class="row"><span>$
 q('#mg').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const s=q('#sg'+i).value,f=C.find(c=>c.n==D[i][0]&&c.s==s);f?f.q++:C.push({n:D[i][0],s,p:D[i][2],q:1});sv();rc();q('#cb').animate([{transform:'scale(1.15)'},{transform:'none'}],200)};
 q('#cl').onclick=e=>{const m=e.target.dataset.m;if(m==null)return;if(--C[m].q<1)C.splice(m,1);sv();rc()};
 q('#cb').onclick=()=>q('#cd').classList.add('on');q('#cx').onclick=()=>q('#cd').classList.remove('on');
-q('#co').onclick=()=>{const m=q('#msg');if(!C.length)return m.textContent='Add a drink first.';if(!q('#nm').value.trim())return m.textContent='Please add a name.';m.textContent='Thanks, '+q('#nm').value.trim()+'! Order received — this is a demo, so no payment or real order is sent.';C=[];sv();rc()};
+q('#co').onclick=()=>{const m=q('#msg');if(!C.length)return m.textContent='Add a drink first.';if(!q('#nm').value.trim())return m.textContent='Please add a name.';const o={name:q('#nm').value.trim(),pickup:q('#pk').value,items:C,total:C.reduce((a,c)=>a+c.p*c.q,0)},done=()=>{m.textContent='Thanks, '+o.name+'! Order received.'+(ORDER_ENDPOINT?'':' (Demo: no order is actually sent yet.)');C=[];sv();rc();if(PAY_URL)location.href=PAY_URL};ORDER_ENDPOINT?fetch(ORDER_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(r=>r.ok?done():Promise.reject()).catch(()=>m.textContent='Could not send your order. Please try again.'):done()};
 addEventListener('keydown',e=>e.key=='Escape'&&q('#cd').classList.remove('on'));
 addEventListener('scroll',()=>{q('#cb').style.display=opened?'block':'none'});
 rc();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(n=>io.observe(n));
 </script></body></html>
